@@ -4,4 +4,6 @@ export class TFile {
   name: string = "";
 }
 
+export const setTooltip = () => {};
+
 export type TAbstractFile = TFile;

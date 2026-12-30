@@ -172,8 +172,6 @@ export default class CooklangPlugin extends Plugin {
                 (new CooklangSvelteView(leaf, this.settings))
         );
 
-        this.app.workspace.onLayoutReady(this.onLayoutReady.bind(this));
-
         // register the view and extensions
         this.registerView("cook", this.cookViewCreator);
         this.registerExtensions(["cook"], "cook");
@@ -221,15 +219,6 @@ export default class CooklangPlugin extends Plugin {
     cookViewCreator = (leaf: WorkspaceLeaf) => {
         return new CooklangSvelteView(leaf, this.settings);
     };
-    onLayoutReady(): void {
-        if (this.app.workspace.getLeavesOfType(VIEW_TYPE).length) {
-            return;
-        }
-        this.app.workspace.getRightLeaf(false)?.setViewState({
-            type: VIEW_TYPE,
-        });
-    }
-
     onunload() {}
 
     reloadPluginViews() {

@@ -1,7 +1,7 @@
 import type { Ingredient, Cookware, Timer, Text } from "@cooklang/cooklang-ts";
 import { franc } from "franc";
 import { iso6393To1 } from "./langCodes.js";
-import { type TAbstractFile, TFile } from "obsidian";
+import { setTooltip, type TAbstractFile, TFile } from "obsidian";
 
 export const isText = (
     step: Ingredient | Cookware | Timer | Text
@@ -39,8 +39,16 @@ export const getI18n = (data:string) => {
     
 }
 
+// Svelte action using the native Obsidian tooltip, so it follows the theme
+export const ingredientTooltip = (element: HTMLElement, content: string) => {
+    const update = (newContent: string) =>
+        setTooltip(element, newContent.replace(/\s+/g, " ").trim(), { placement: "top", delay: 100 });
+    update(content);
+    return { update };
+};
+
 const formatFraction = (num:number, useFraction:boolean=false) =>{
-    if(!useFraction) return +num.toFixed( 1 );
+    if(!useFraction) return +num.toFixed( 2 );
     const epsilon = 0.0001;
     if (Math.abs(num - 1 / 2) < epsilon) return "1/2";
     else if (Math.abs(num - 1 / 3) < epsilon) return "1/3";
@@ -65,11 +73,16 @@ const formatFraction = (num:number, useFraction:boolean=false) =>{
     else if (Math.abs(num - 1 / 32) < epsilon)return "1/32";
 
     // If no fraction matches, just return
-    return +num.toFixed( 1 );
+    return +num.toFixed( 2 );
 }
 export const formatNumber = (num: number|string, useFraction:boolean=false, scale=1): string => {
     const str = String(num);
-    const parts = str.match(/\d+(\.\d+)?|[a-zA-Z']+/g); 
-    if (!parts) return str; 
-    return parts.map(part => /^\d+(\.\d+)?$/.test(part) ? formatFraction(Number(part)*scale, useFraction) : part).join(" ");
+    // Only replace the numbers ("1 1/2", "1/2", "0.5", "0,5", "3"), so that the rest of the text stays untouched
+    return str.replace(/(?:(\d+)\s+)?(\d+)\/(\d+)|\d+(?:[.,]\d+)?/g, (match, whole, numerator, denominator) => {
+        if (denominator !== undefined && Number(denominator) === 0) return match;
+        const value = denominator !== undefined
+            ? Number(whole ?? 0) + Number(numerator) / Number(denominator)
+            : Number(match.replace(",", "."));
+        return String(formatFraction(value * scale, useFraction));
+    });
 };
