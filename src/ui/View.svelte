@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { Parser, type ParseResult } from '@cooklang/cooklang-ts';
-	import { tooltip } from '@svelte-plugins/tooltips';
 	import i18n from '../lang/i18n.js';
 	import { DEFAULT_SETTINGS, type CookLangSettings } from './Settings.js';
-	import { formatNumber } from './utils.js';
+	import { formatNumber, ingredientTooltip } from './utils.js';
 	import RangeSlider from 'svelte-range-slider-pips';
 
 	let {
@@ -78,14 +77,9 @@
 						{:else if stepPart.type === 'ingredient'}
 							<span
 								class="ingredient"
-								use:tooltip={{
-									content: `${translateIngredientsQuantity(stepPart.quantity)} ${stepPart.units} ${stepPart.name}`,
-									action: 'hover',
-									autoPosition: true,
-									arrow: false
-								}}
+								use:ingredientTooltip={`${translateIngredientsQuantity(stepPart.quantity, scale)} ${stepPart.units} ${stepPart.name}`}
 								>{settings.showQuantitiesInline
-									? `${translateIngredientsQuantity(stepPart.quantity)} ${stepPart.units} ${stepPart.name}`
+									? `${translateIngredientsQuantity(stepPart.quantity, scale)} ${stepPart.units} ${stepPart.name}`
 									: `${stepPart.name}`}</span
 							>
 						{:else if stepPart.type === 'cookware'}
@@ -156,11 +150,5 @@
 
 	span.timer {
 		font-weight: 600;
-	}
-
-	:global(.theme-light .tooltip) {
-		--tooltip-background-color: rgb(235, 232, 233);
-		--tooltip-color: black;
-		--tooltip-box-shadow: 0 1px 8px rgb(125, 123, 123);
 	}
 </style>

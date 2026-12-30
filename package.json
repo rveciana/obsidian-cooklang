@@ -21,7 +21,6 @@
   "author": "Roger Veciana i Rovira",
   "devDependencies": {
     "@cooklang/cooklang-ts": "^1.2.7",
-    "@svelte-plugins/tooltips": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^5.1.0",
     "@tsconfig/svelte": "^5.0.4",
     "@types/node": "^22.15.29",
