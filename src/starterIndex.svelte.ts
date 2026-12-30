@@ -14,9 +14,10 @@ import Edit from "./ui/Edit.svelte";
 import View from "./ui/View.svelte";
 
 import { DEFAULT_SETTINGS, Settings, type CookLangSettings } from "./ui/Settings.js";
-import { getI18n, isTFile } from "./ui/utils.js";
+import { isTFile } from "./ui/utils.js";
+import { setRecipeLanguage } from "./lang/recipeLanguage.js";
+import { CooklangCodeBlock } from "./codeBlock.js";
 import { mount, unmount } from "svelte";
-import { Parser, type ParseResult } from "@cooklang/cooklang-ts";
 
 const VIEW_TYPE = "svelte-cooklang";
 
@@ -127,14 +128,7 @@ class CooklangSvelteView extends TextFileView {
         }, {} as Record<string, string>);
         this.images = images;
 
-        const recipe: ParseResult = new Parser().parse(data);
-        if(recipe.metadata.locale){
-            const lang = recipe.metadata.locale.split("_")[0]
-            i18next.changeLanguage(lang);
-        } else if(this.settings.autoLanguage){
-            const lang = getI18n(data);            
-            i18next.changeLanguage(lang);
-        }
+        setRecipeLanguage(data, this.settings);
 
         this.data = data;
 
@@ -177,6 +171,11 @@ export default class CooklangPlugin extends Plugin {
         // register the view and extensions
         this.registerView("cook", this.cookViewCreator);
         this.registerExtensions(["cook"], "cook");
+
+        // show recipes written in ```cooklang code blocks inside notes
+        this.registerMarkdownCodeBlockProcessor("cooklang", (source, el, ctx) => {
+            ctx.addChild(new CooklangCodeBlock(el, source.trim(), { ...this.settings }));
+        });
 
 
         this.addCommand({
